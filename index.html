@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epic Christmas 2025</title>
+    <style>
+        /* LOADING LOCAL FONTS */
+        @font-face {
+            font-family: 'MerryFont';
+            src: url('merrychristmas.otf');
+        }
+        @font-face {
+            font-family: 'NewYearFont';
+            src: url('BrightMarching-Regular.otf');
+        }
+        @font-face {
+            font-family: 'AnnabelFont';
+            src: url('annabel1.otf');
+        }
+
+        :root {
+            --primary: #c0392b;
+            --secondary: #27ae60;
+            --gold: #f1c40f;
+            --snow: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a2a6c, #b21f1f, #fdbb2d);
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #snow-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 10;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 320px;
+            height: auto;
+            min-height: 480px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            padding: 20px;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tree {
+            font-size: 80px;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 15px var(--secondary));
+            animation: glow 2s infinite alternate;
+        }
+
+        h1 {
+            font-family: 'MerryFont', serif;
+            color: var(--primary);
+            margin: 5px 0;
+            font-size: 2.8rem;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3); 
+            text-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .new-year-text {
+            font-family: 'NewYearFont', sans-serif;
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .message-box {
+            margin-top: 20px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .card.open .message-box {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .personal-msg {
+            font-family: 'AnnabelFont', serif;
+            color: white;
+            line-height: 1.4;
+            font-size: 1.1rem;
+            padding: 0 5px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-top: auto;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px var(--secondary)); }
+            to { filter: drop-shadow(0 0 25px #fff); }
+        }
+
+        .ornament {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="music.mp3" loop></audio>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="card-container">
+        <div class="card" id="mainCard">
+            <div class="ornament" style="top:10px; left:10px;">❄️</div>
+            <div class="ornament" style="top:10px; right:10px;">✨</div>
+            
+            <div class="tree">🎄</div>
+            
+            <h1>Merry Christmas</h1>
+            <div class="new-year-text">Happy New Year In Advance</div>
+
+            <div class="message-box">
+                <p class="personal-msg">
+                    May this Christmas bring your way plenty reasons to Smile. I wish you and your family a very Happy Joyous Christmas 😊
+                </p>
+                <div style="font-size: 40px; margin-top: 10px;">🎁</div>
+            </div>
+
+            <button class="btn" id="openBtn">TAP TO UNWRAP</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, flakes = [];
+
+        function initSnow() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            flakes = [];
+            for (let i = 0; i < 150; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 4 + 1,
+                    d: Math.random() * 1
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            for (let i = 0; i < flakes.length; i++) {
+                let f = flakes[i];
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            moveSnow();
+        }
+
+        function moveSnow() {
+            for (let i = 0; i < flakes.length; i++) {
+                let f = flakes[i];
+                f.y += Math.pow(f.d, 2) + 1;
+                f.x += Math.sin(f.y / 50);
+                if (f.y > height) {
+                    flakes[i] = { x: Math.random() * width, y: 0, r: f.r, d: f.d };
+                }
+            }
+        }
+
+        // --- INTERACTION LOGIC ---
+        const card = document.getElementById('mainCard');
+        const btn = document.getElementById('openBtn');
+        const music = document.getElementById('bgMusic');
+
+        card.addEventListener('click', () => {
+            // 2. PLAY MUSIC ON CLICK
+            if (music.paused) {
+                music.play().catch(e => console.log("Music blocked by browser until interaction."));
+            }
+
+            card.classList.toggle('open');
+            btn.innerHTML = card.classList.contains('open') ? "MERRY CHRISTMAS!" : "TAP TO UNWRAP";
+        });
+
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        setInterval(drawSnow, 30);
+    </script>
+</body>
+</html>
